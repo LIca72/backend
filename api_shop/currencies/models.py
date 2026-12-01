@@ -28,6 +28,12 @@ class Currency(TimeStampMixin):
         indexes = [
             models.Index(fields=["amount"]),
         ]
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(amount__gte=0),
+                name="currency_amount_non_negative",
+            ),
+        ]
 
 
 class ExchangeRate(models.Model):
@@ -41,7 +47,11 @@ class ExchangeRate(models.Model):
             models.UniqueConstraint(
                 fields=["from_currency", "to_currency"],
                 name="unique_exchange_rate_pair",
-            )
+            ),
+            models.CheckConstraint(
+                condition=models.Q(rate__gt=0),
+                name="exchange_rate_positive",
+            ),
         ]
 
     def __str__(self):
